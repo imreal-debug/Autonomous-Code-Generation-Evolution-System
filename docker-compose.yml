@@ -1,0 +1,23 @@
+version: "3.9"
+services:
+  orchestrator:
+    build: ./orchestrator
+    ports:
+      - "8000:8000"
+    environment:
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}
+      - LLM_PROVIDER=${LLM_PROVIDER:-openai}
+      - LLM_MODEL=${LLM_MODEL:-gpt-4o}
+    volumes:
+      - ./workspace:/app/workspace
+    command: uvicorn main:app --host 0.0.0.0 --port 8000
+
+  demo-ui:
+    build: ./demo-ui
+    ports:
+      - "3000:3000"
+    depends_on:
+      - orchestrator
+    environment:
+      - VITE_API_URL=http://orchestrator:8000
